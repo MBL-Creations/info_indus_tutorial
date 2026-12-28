@@ -21,11 +21,19 @@ jobs:
         with:
           path: ws/src/${{ github.event.repository.name }}
 
+      - name: Dépendances du paquet
+        run: |
+          rosdep update
+          rosdep install -y --ignore-src --rosdistro jazzy \
+            --from-paths ws/src/${{ github.event.repository.name }}/mon_robot_py
+
       - name: Build et tests
         shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
           cd ws
           colcon build --packages-select mon_robot_py
-          colcon test --packages-select mon_robot_py
+          source install/setup.bash
+          export ROS_DOMAIN_ID=77
+          colcon test --packages-select mon_robot_py --event-handlers console_direct+
           colcon test-result --verbose
