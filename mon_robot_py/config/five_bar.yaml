@@ -1,0 +1,13 @@
+# Dimensions du pantographe 5 barres : SEULE source de vérité.
+# Lu par l'URDF (urdf/five_bar.urdf.xacro) et par le code (FiveBarParams.from_yaml).
+# Unités : millimètres. Repère : origine au milieu des moteurs, u vers la droite, v vers l'avant.
+five_bar:
+  m1: [-69.0, 0.0]     # axe moteur gauche
+  m2: [69.0, 0.0]      # axe moteur droit
+  l1_left: 80.0        # bras moteur gauche  (arm_left_1)
+  l2_left: 157.0       # bras passif gauche  (arm_left_2)
+  l1_right: 79.0       # bras moteur droit   (arm_right_1)
+  l2_right: 147.0      # bras passif droit   (arm_right_2)
+  # Trou du stylo dans arm_left_2 (origine au coude gauche, axe x vers l'outil), relevé dans la CAO
+  pen_a: 141.03
+  pen_b: 20.92

@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<!--
+  Robot 5 barres. Les longueurs viennent de config/five_bar.yaml (mm),
+  le même fichier que celui lu par FiveBarParams.from_yaml dans le code.
+  Argument : control:=true ajoute le bloc ros2_control (mock), control:=false pour five_bar_node.
+-->
+<robot name="five_bar" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="control" default="true"/>
+  <xacro:property name="d"
+      value="${xacro.load_yaml('$(find mon_robot_py)/config/five_bar.yaml')['five_bar']}"/>
+  <xacro:property name="mm" value="0.001"/>
+
+  <!-- une couleur par pièce -->
+  <material name="gris"><color rgba="0.6 0.6 0.65 1"/></material>
+  <material name="rouge"><color rgba="0.85 0.15 0.15 1"/></material>
+  <material name="orange"><color rgba="1.0 0.6 0.0 1"/></material>
+  <material name="bleu"><color rgba="0.15 0.35 0.9 1"/></material>
+  <material name="vert"><color rgba="0.2 0.75 0.3 1"/></material>
+
+  <!-- repère : origine au milieu des moteurs, x = u (droite), y = v (avant), z = haut -->
+  <!-- Les <visual> placent les CAO .dae (exportées dans le repère de l'assemblage, Y vers le haut).
+       Leurs origines dépendent de la CAO elle-même : à recalculer si les pièces changent. -->
+  <link name="base_link">
+    <visual>
+      <!-- CAO FreeCAD : Y vers le haut (rotation pi/2 autour de x) et pièce placée dans le repère de l'assemblage -->
+      <origin xyz="0.011000 0.070000 -0.053000" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_py/meshes/base.dae" scale="1 1 1"/>
+      </geometry>
+      <material name="gris"/>
+    </visual>
+  </link>
+
+  <link name="arm_left_1">
+    <visual>
+      <!-- CAO FreeCAD : Y vers le haut (rotation pi/2 autour de x) et pièce placée dans le repère de l'assemblage -->
+      <origin xyz="0.070000 -0.080000 -0.053000" rpy="1.570796 0 -1.570796"/>
+      <geometry>
+        <mesh filename="package://mon_robot_py/meshes/link1.dae" scale="1 1 1"/>
+      </geometry>
+      <material name="rouge"/>
+    </visual>
+  </link>
+  <link name="arm_left_2">
+    <visual>
+      <!-- CAO FreeCAD : Y vers le haut (rotation pi/2 autour de x) et pièce placée dans le repère de l'assemblage -->
+      <origin xyz="0.043153 -0.068102 -0.053000" rpy="1.570796 0 -0.881641"/>
+      <geometry>
+        <mesh filename="package://mon_robot_py/meshes/link2.dae" scale="1 1 1"/>
+      </geometry>
+      <material name="orange"/>
+    </visual>
+  </link>
+  <link name="arm_right_1">
+    <visual>
+      <!-- CAO FreeCAD : Y vers le haut (rotation pi/2 autour de x) et pièce placée dans le repère de l'assemblage -->
+      <origin xyz="0.040241 0.081515 -0.053000" rpy="1.570796 0 -1.150491"/>
+      <geometry>
+        <mesh filename="package://mon_robot_py/meshes/link4.dae" scale="1 1 1"/>
+      </geometry>
+      <material name="bleu"/>
+    </visual>
+  </link>
+  <link name="arm_right_2">
+    <visual>
+      <!-- CAO FreeCAD : Y vers le haut (rotation pi/2 autour de x) et pièce placée dans le repère de l'assemblage -->
+      <origin xyz="0.041350 0.080231 -0.053000" rpy="1.570796 0 -2.070216"/>
+      <geometry>
+        <mesh filename="package://mon_robot_py/meshes/link3.dae" scale="1 1 1"/>
+      </geometry>
+      <material name="vert"/>
+    </visual>
+  </link>
+
+  <xacro:macro name="articulation" params="name parent child x y lower:=${-pi} upper:=${pi}">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${x * mm} ${y * mm} 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${lower}" upper="${upper}" effort="1" velocity="1"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:articulation name="motor_left" parent="base_link" child="arm_left_1"
+                      lower="${-pi / 2}" upper="${3 * pi / 2}"
+                      x="${d['m1'][0]}" y="${d['m1'][1]}"/>
+  <xacro:articulation name="elbow_left" parent="arm_left_1" child="arm_left_2"
+                      x="${d['l1_left']}" y="0"/>
+  <xacro:articulation name="motor_right" parent="base_link" child="arm_right_1"
+                      lower="${-pi / 2}" upper="${3 * pi / 2}"
+                      x="${d['m2'][0]}" y="${d['m2'][1]}"/>
+  <xacro:articulation name="elbow_right" parent="arm_right_1" child="arm_right_2"
+                      x="${d['l1_right']}" y="0"/>
+
+  <xacro:if value="$(arg control)">
+    <ros2_control name="five_bar_system" type="system">
+      <hardware>
+        <plugin>mock_components/GenericSystem</plugin>
+      </hardware>
+      <joint name="motor_left">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">1.571</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+      <joint name="motor_right">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">1.150</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </ros2_control>
+  </xacro:if>
+</robot>
