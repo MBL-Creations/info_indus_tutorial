@@ -1,18 +1,14 @@
-.. MBL_info_indus_tutorial documentation master file, created by
-   sphinx-quickstart on Fri Nov  6 15:43:24 2026.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+Documentation info_indus
+========================
 
-MBL_info_indus_tutorial documentation
-=====================================
-
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
-
-Ceci est ma super doc pour les cours d'informatique industrielle.
+Bienvenue dans la documentation des cours d'informatique industrielle.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+   :caption: Documentation
 
+   introduction/index
+   modelisation/index
+   systeme_reel/index
+   ros2/index
+   simulation/index
