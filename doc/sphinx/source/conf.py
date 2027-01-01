@@ -6,8 +6,8 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'MBL_info_indus_tutorial'
-copyright = '2026, Mathias Bouchut--Loubet'
+project = 'info_indus'
+copyright = '2027, CleMaTim'
 author = 'Mathias Bouchut--Loubet'
 
 # -- General configuration ---------------------------------------------------
